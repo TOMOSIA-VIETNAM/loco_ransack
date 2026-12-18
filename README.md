@@ -1,5 +1,10 @@
 # loco_ransack
 
+[![CI](https://github.com/TOMOSIA-VIETNAM/loco_ransack/actions/workflows/ci.yml/badge.svg)](https://github.com/TOMOSIA-VIETNAM/loco_ransack/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**English** | [Tiếng Việt](README.vi.md) | [日本語](README.ja.md)
+
 [Ransack](https://github.com/activerecord-hackery/ransack) for Loco / SeaORM:
 turn request params like `?q[title_cont]=milk&q[s]=due_on+asc` into a SeaORM
 `Select`, with the same predicate names, authorization model and advanced mode.
@@ -89,3 +94,7 @@ View helpers (`search_form_for`, `sort_link` HTML), i18n of attribute names,
 `null_sentinel`, polymorphic associations, `ransacker_args`, Postgres-array
 helpers, `sort_by_<attr>_<dir>` sort scopes. Cross-database `Func`
 differences (e.g. `LENGTH` on MySQL counting bytes) are left to SeaORM.
+
+## Project
+
+[Contributing](CONTRIBUTING.md) | [Security policy](SECURITY.md) | [MIT License](LICENSE)

@@ -692,6 +692,17 @@ fn build_condition(
     value: &Json,
     key: &str,
 ) -> Result<Option<Condition_>> {
+    // `{"0": ..}` index hashes are the only legal object shape; `title_eq[a]=1`
+    // is malformed.
+    if let Json::Object(m) = value {
+        if !m.keys().all(|k| k.parse::<u64>().is_ok()) {
+            return if env.strict {
+                invalid(format!("Invalid value for {key}"))
+            } else {
+                Ok(None)
+            };
+        }
+    }
     let mut raw = Vec::new();
     for v in as_list(value) {
         match v {
@@ -742,7 +753,7 @@ fn build_condition(
     let explicit_empty = raw.is_empty()
         && matches!(predicate.op, Op::In { .. })
         && !env.ignore_blank
-        && !as_list(value).is_empty();
+        && value.is_array();
     if raw.is_empty() && !explicit_empty {
         return Ok(None);
     }
