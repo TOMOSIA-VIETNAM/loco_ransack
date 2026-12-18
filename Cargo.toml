@@ -10,7 +10,7 @@ documentation = "https://github.com/TOMOSIA-VIETNAM/loco_ransack#readme"
 readme = "README.md"
 keywords = ["loco", "sea-orm", "ransack", "search", "filter"]
 categories = ["database", "web-programming"]
-exclude = [".github/", "tests/", "target/"]
+exclude = [".github/", "tests/", "target/", "AGENTS.md", "CLAUDE.md"]
 
 [features]
 default = ["axum"]
