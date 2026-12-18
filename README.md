@@ -48,7 +48,7 @@ Requires Rust 1.94+ and SeaORM 2.0 (the version Loco 1.4 uses).
 
    ```toml
    [dependencies]
-   loco_ransack = "0.1"
+   loco_ransack = "0.1.3"
    ```
 
    The `axum` feature (on by default) provides the `RansackQuery` extractor.

@@ -48,7 +48,7 @@ Rust 1.94 以上、SeaORM 2.0（Loco 1.4 が使うバージョン）が必要で
 
    ```toml
    [dependencies]
-   loco_ransack = "0.1"
+   loco_ransack = "0.1.3"
    ```
 
    `axum` フィーチャ（デフォルトで有効）が `RansackQuery` エクストラクタを提供します。
