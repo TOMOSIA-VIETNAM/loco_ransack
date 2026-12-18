@@ -1,6 +1,9 @@
 # loco_ransack
 
 [![CI](https://github.com/TOMOSIA-VIETNAM/loco_ransack/actions/workflows/ci.yml/badge.svg)](https://github.com/TOMOSIA-VIETNAM/loco_ransack/actions/workflows/ci.yml)
+[![Crates.io](https://img.shields.io/crates/v/loco_ransack.svg)](https://crates.io/crates/loco_ransack)
+[![docs.rs](https://img.shields.io/docsrs/loco_ransack)](https://docs.rs/loco_ransack)
+[![Downloads](https://img.shields.io/crates/d/loco_ransack.svg)](https://crates.io/crates/loco_ransack)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **English** | [Tiếng Việt](README.vi.md) | [日本語](README.ja.md)
@@ -30,6 +33,66 @@ async fn list(State(ctx): State<AppContext>, q: RansackQuery) -> Result<Response
 
 `result()` returns a normal `Select<Entity>`: paginate it with
 `loco_rs::model::query::paginate`, add `.filter(..)`, `.limit(..)`, etc.
+
+## Installation
+
+Requires Rust 1.94+ and SeaORM 2.0 (the version Loco 1.4 uses).
+
+1. Add the crate to your Loco app:
+
+   ```bash
+   cargo add loco_ransack
+   ```
+
+   or in `Cargo.toml`:
+
+   ```toml
+   [dependencies]
+   loco_ransack = "0.1"
+   ```
+
+   The `axum` feature (on by default) provides the `RansackQuery` extractor.
+   Use `default-features = false` if you only need the query builder.
+
+2. Allowlist what each model exposes. Nothing is searchable by default:
+
+   ```rust
+   // src/models/todos.rs  (not in `_entities/`: that folder is regenerated)
+   use loco_ransack::{Association, Ransackable, Schema};
+
+   impl Ransackable for Entity {
+       fn ransack_schema() -> Schema {
+           Schema::of::<Self>()
+               .attributes(["title", "done", "priority", "due_on"])
+               .associations([Association::new::<super::categories::Entity>(
+                   "category",
+                   Relation::Categories.def(),
+               )])
+       }
+   }
+   ```
+
+3. Use `RansackQuery` in a controller. `result()` is a plain `Select<Entity>`,
+   so it works with `loco_rs::model::query::paginate`:
+
+   ```rust
+   // src/controllers/todos.rs
+   use loco_ransack::RansackQuery;
+   use loco_rs::{model::query, prelude::*};
+
+   #[debug_handler]
+   async fn list(
+       State(ctx): State<AppContext>,
+       Query(pagination): Query<query::PaginationQuery>,
+       q: RansackQuery,
+   ) -> Result<Json<Vec<Model>>> {
+       let select = q.search::<Entity>().result().order_by_asc(Column::Id);
+       let page = query::paginate(&ctx.db, select, None, &pagination).await?;
+       Ok(Json(page.page))
+   }
+   ```
+
+Then call `GET /api/todos?q[title_cont]=milk&q[s]=due_on+asc`.
 
 ## Ransack feature map
 
@@ -87,13 +150,6 @@ Query strings use Rails bracket syntax (`q[s][]=a&q[s][]=b`, `q[g][0][m]=or`);
   (`1 t true` / `0 f false`), dates, timestamps (RFC 3339 or `YYYY-MM-DD[ T]HH:MM[:SS]`,
   assumed UTC), time, uuid.
 * Keys are limited to 200 `_` segments (Ransack's DoS guard).
-
-## Not ported
-
-View helpers (`search_form_for`, `sort_link` HTML), i18n of attribute names,
-`null_sentinel`, polymorphic associations, `ransacker_args`, Postgres-array
-helpers, `sort_by_<attr>_<dir>` sort scopes. Cross-database `Func`
-differences (e.g. `LENGTH` on MySQL counting bytes) are left to SeaORM.
 
 ## Project
 

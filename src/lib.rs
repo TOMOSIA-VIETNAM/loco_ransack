@@ -26,6 +26,8 @@
 //! allowlists with `auth_object`, aliases, ransackers, scopes, custom
 //! predicates, strict mode (`ransack!`), and `sort_link` data.
 
+#![deny(missing_docs)]
+
 #[cfg(feature = "axum")]
 mod axum_ext;
 mod config;

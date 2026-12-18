@@ -7,24 +7,36 @@ use sea_orm::Value;
 use std::str::FromStr;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+/// Type a raw query-string value is cast to, derived from the column type.
 pub enum ValueKind {
+    /// Text (`varchar`, `text`, `char`).
     String,
+    /// Any integer column, signed or unsigned.
     Integer,
+    /// `float` or `double`.
     Float,
+    /// `decimal` or `money`.
     Decimal,
+    /// Boolean; accepts `1/t/true/yes` and `0/f/false/no`.
     Boolean,
+    /// Calendar date.
     Date,
     /// Timestamp without zone (`NaiveDateTime`).
     DateTime,
     /// Timestamp with zone (`DateTime<FixedOffset>`).
     DateTimeTz,
+    /// Time of day.
     Time,
+    /// UUID.
     Uuid,
+    /// JSON or JSONB, matched as text.
     Json,
+    /// Any other column type, matched as text.
     Other,
 }
 
 impl ValueKind {
+    /// Maps a SeaORM column type to the kind used for casting.
     pub fn from_column_type(ty: &ColumnType) -> Self {
         use ColumnType as C;
         match ty {
@@ -50,6 +62,7 @@ impl ValueKind {
         }
     }
 
+    /// Whether values of this kind are matched as text (`LIKE`, case folding).
     pub fn is_string_like(self) -> bool {
         matches!(self, Self::String | Self::Other | Self::Json)
     }
@@ -58,6 +71,7 @@ impl ValueKind {
 const TRUE_VALUES: [&str; 7] = ["1", "t", "T", "true", "TRUE", "True", "yes"];
 const FALSE_VALUES: [&str; 7] = ["0", "f", "F", "false", "FALSE", "False", "no"];
 
+/// Parses a boolean flag; `None` when `s` is neither a true nor a false literal.
 pub fn parse_bool(s: &str) -> Option<bool> {
     if TRUE_VALUES.contains(&s) {
         Some(true)
@@ -68,6 +82,7 @@ pub fn parse_bool(s: &str) -> Option<bool> {
     }
 }
 
+/// Whether `s` is a recognised boolean literal.
 pub fn is_boolean_value(s: &str) -> bool {
     parse_bool(s).is_some()
 }

@@ -1,6 +1,9 @@
 # loco_ransack
 
 [![CI](https://github.com/TOMOSIA-VIETNAM/loco_ransack/actions/workflows/ci.yml/badge.svg)](https://github.com/TOMOSIA-VIETNAM/loco_ransack/actions/workflows/ci.yml)
+[![Crates.io](https://img.shields.io/crates/v/loco_ransack.svg)](https://crates.io/crates/loco_ransack)
+[![docs.rs](https://img.shields.io/docsrs/loco_ransack)](https://docs.rs/loco_ransack)
+[![Downloads](https://img.shields.io/crates/d/loco_ransack.svg)](https://crates.io/crates/loco_ransack)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [English](README.md) | [Tiếng Việt](README.vi.md) | **日本語**
@@ -30,6 +33,66 @@ async fn list(State(ctx): State<AppContext>, q: RansackQuery) -> Result<Response
 
 `result()` は通常の `Select<Entity>` を返すので、`loco_rs::model::query::paginate`
 でページネーションしたり、`.filter(..)`、`.limit(..)` などを続けて呼べます。
+
+## インストール
+
+Rust 1.94 以上、SeaORM 2.0（Loco 1.4 が使うバージョン）が必要です。
+
+1. Loco アプリにクレートを追加します。
+
+   ```bash
+   cargo add loco_ransack
+   ```
+
+   または `Cargo.toml` に記述します。
+
+   ```toml
+   [dependencies]
+   loco_ransack = "0.1"
+   ```
+
+   `axum` フィーチャ（デフォルトで有効）が `RansackQuery` エクストラクタを提供します。
+   クエリビルダーだけが必要なら `default-features = false` を指定してください。
+
+2. モデルごとに許可リストを定義します。デフォルトでは何も検索できません。
+
+   ```rust
+   // src/models/todos.rs  (not in `_entities/`: that folder is regenerated)
+   use loco_ransack::{Association, Ransackable, Schema};
+
+   impl Ransackable for Entity {
+       fn ransack_schema() -> Schema {
+           Schema::of::<Self>()
+               .attributes(["title", "done", "priority", "due_on"])
+               .associations([Association::new::<super::categories::Entity>(
+                   "category",
+                   Relation::Categories.def(),
+               )])
+       }
+   }
+   ```
+
+3. コントローラーで `RansackQuery` を使います。`result()` は通常の
+   `Select<Entity>` なので、`loco_rs::model::query::paginate` と組み合わせられます。
+
+   ```rust
+   // src/controllers/todos.rs
+   use loco_ransack::RansackQuery;
+   use loco_rs::{model::query, prelude::*};
+
+   #[debug_handler]
+   async fn list(
+       State(ctx): State<AppContext>,
+       Query(pagination): Query<query::PaginationQuery>,
+       q: RansackQuery,
+   ) -> Result<Json<Vec<Model>>> {
+       let select = q.search::<Entity>().result().order_by_asc(Column::Id);
+       let page = query::paginate(&ctx.db, select, None, &pagination).await?;
+       Ok(Json(page.page))
+   }
+   ```
+
+`GET /api/todos?q[title_cont]=milk&q[s]=due_on+asc` で呼び出せます。
 
 ## Ransack との機能対応表
 
@@ -87,13 +150,6 @@ async fn list(State(ctx): State<AppContext>, q: RansackQuery) -> Result<Response
   （`1 t true` / `0 f false`）、日付、タイムスタンプ（RFC 3339 または
   `YYYY-MM-DD[ T]HH:MM[:SS]`、タイムゾーンなしは UTC として扱う）、時刻、uuid。
 * キーの `_` 区切りは最大 200 個まで（Ransack と同じ DoS 対策）。
-
-## 未対応
-
-ビューヘルパー（`search_form_for`、`sort_link` の HTML）、属性名の i18n、
-`null_sentinel`、ポリモーフィックアソシエーション、`ransacker_args`、Postgres 配列ヘルパー、
-`sort_by_<attr>_<dir>` ソートスコープ。DB 間の関数差異（例: MySQL の `LENGTH` はバイト数）は
-SeaORM に委ねています。
 
 ## プロジェクト
 

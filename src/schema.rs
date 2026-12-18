@@ -15,9 +15,13 @@ use std::sync::Arc;
 #[derive(Debug, Clone, Default)]
 pub enum Rule {
     #[default]
+    /// Nothing is allowed (the default).
     None,
+    /// Everything is allowed.
     All,
+    /// Only the listed names are allowed.
     Only(Vec<String>),
+    /// Everything except the listed names is allowed.
     Except(Vec<String>),
 }
 
@@ -49,6 +53,7 @@ pub struct Allow {
 }
 
 impl Allow {
+    /// Whether `name` is allowed for `auth` (the `auth_object`), falling back to the default rule.
     pub fn allows(&self, auth: Option<&str>, name: &str) -> bool {
         auth.and_then(|a| self.by_auth.get(a))
             .unwrap_or(&self.default)
@@ -59,7 +64,9 @@ impl Allow {
 /// A database column (or ransacker expression) addressable from a search.
 #[derive(Clone)]
 pub struct AttrDef {
+    /// Name used in search keys.
     pub name: String,
+    /// Value type the raw strings are cast to.
     pub kind: ValueKind,
     expr: AttrExpr,
     pub(crate) formatter: Option<FormatterFn>,
@@ -116,7 +123,9 @@ impl Ransacker {
 /// `todos_title_eq`.
 #[derive(Clone)]
 pub struct Association {
+    /// Name used as the key prefix (`todos_title_cont`).
     pub name: String,
+    /// SeaORM relation to follow; has_many relations use `NOT IN (subquery)` for negative predicates.
     pub rel: RelationDef,
     pub(crate) target: fn() -> Schema,
 }
@@ -138,6 +147,11 @@ impl Association {
 }
 
 #[derive(Clone)]
+/// What a search may touch on one entity: attributes, sortable attributes,
+/// associations, aliases, ransackers, scopes and custom predicates.
+///
+/// Built from [`Ransackable::ransack_schema`](crate::Ransackable::ransack_schema) with the
+/// builder methods below; nothing is searchable until it is allowed.
 pub struct Schema {
     pub(crate) table: DynIden,
     attrs: HashMap<String, AttrDef>,
@@ -215,6 +229,7 @@ impl Schema {
         self
     }
 
+    /// Sortable attributes for a given `auth_object`.
     pub fn sortable_for<I: IntoIterator<Item = S>, S: Into<String>>(
         mut self,
         auth: &str,

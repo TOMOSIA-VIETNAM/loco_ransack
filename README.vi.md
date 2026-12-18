@@ -1,6 +1,9 @@
 # loco_ransack
 
 [![CI](https://github.com/TOMOSIA-VIETNAM/loco_ransack/actions/workflows/ci.yml/badge.svg)](https://github.com/TOMOSIA-VIETNAM/loco_ransack/actions/workflows/ci.yml)
+[![Crates.io](https://img.shields.io/crates/v/loco_ransack.svg)](https://crates.io/crates/loco_ransack)
+[![docs.rs](https://img.shields.io/docsrs/loco_ransack)](https://docs.rs/loco_ransack)
+[![Downloads](https://img.shields.io/crates/d/loco_ransack.svg)](https://crates.io/crates/loco_ransack)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [English](README.md) | **Tiếng Việt** | [日本語](README.ja.md)
@@ -30,6 +33,66 @@ async fn list(State(ctx): State<AppContext>, q: RansackQuery) -> Result<Response
 
 `result()` trả về `Select<Entity>` bình thường: có thể phân trang bằng
 `loco_rs::model::query::paginate`, thêm `.filter(..)`, `.limit(..)`, v.v.
+
+## Cài đặt
+
+Yêu cầu Rust 1.94+ và SeaORM 2.0 (phiên bản Loco 1.4 đang dùng).
+
+1. Thêm crate vào ứng dụng Loco:
+
+   ```bash
+   cargo add loco_ransack
+   ```
+
+   hoặc trong `Cargo.toml`:
+
+   ```toml
+   [dependencies]
+   loco_ransack = "0.1"
+   ```
+
+   Feature `axum` (bật mặc định) cung cấp extractor `RansackQuery`. Dùng
+   `default-features = false` nếu chỉ cần phần dựng query.
+
+2. Khai báo allowlist cho từng model. Mặc định không có gì được phép tìm kiếm:
+
+   ```rust
+   // src/models/todos.rs  (not in `_entities/`: that folder is regenerated)
+   use loco_ransack::{Association, Ransackable, Schema};
+
+   impl Ransackable for Entity {
+       fn ransack_schema() -> Schema {
+           Schema::of::<Self>()
+               .attributes(["title", "done", "priority", "due_on"])
+               .associations([Association::new::<super::categories::Entity>(
+                   "category",
+                   Relation::Categories.def(),
+               )])
+       }
+   }
+   ```
+
+3. Dùng `RansackQuery` trong controller. `result()` trả về `Select<Entity>`
+   thông thường, nên dùng được với `loco_rs::model::query::paginate`:
+
+   ```rust
+   // src/controllers/todos.rs
+   use loco_ransack::RansackQuery;
+   use loco_rs::{model::query, prelude::*};
+
+   #[debug_handler]
+   async fn list(
+       State(ctx): State<AppContext>,
+       Query(pagination): Query<query::PaginationQuery>,
+       q: RansackQuery,
+   ) -> Result<Json<Vec<Model>>> {
+       let select = q.search::<Entity>().result().order_by_asc(Column::Id);
+       let page = query::paginate(&ctx.db, select, None, &pagination).await?;
+       Ok(Json(page.page))
+   }
+   ```
+
+Sau đó gọi `GET /api/todos?q[title_cont]=milk&q[s]=due_on+asc`.
 
 ## Đối chiếu tính năng với Ransack
 
@@ -88,13 +151,6 @@ thực hiện việc chuyển đổi.
   (`1 t true` / `0 f false`), ngày, timestamp (RFC 3339 hoặc
   `YYYY-MM-DD[ T]HH:MM[:SS]`, mặc định UTC), time, uuid.
 * Key tối đa 200 đoạn `_` (chống DoS giống Ransack).
-
-## Chưa port
-
-View helper (`search_form_for`, HTML của `sort_link`), i18n tên attribute,
-`null_sentinel`, polymorphic association, `ransacker_args`, helper cho Postgres
-array, sort scope `sort_by_<attr>_<dir>`. Khác biệt hàm giữa các DB (ví dụ
-`LENGTH` trên MySQL đếm byte) giao cho SeaORM.
 
 ## Dự án
 

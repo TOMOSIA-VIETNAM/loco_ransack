@@ -11,6 +11,10 @@ use crate::predicate::{Predicate, PredicateRegistry};
 use std::sync::{Arc, LazyLock, RwLock};
 
 #[derive(Clone)]
+/// Global defaults for every search, set once with [`configure`] (the
+/// equivalent of `Ransack.configure`).
+///
+/// Per-search overrides live in [`SearchOptions`](crate::SearchOptions).
 pub struct Config {
     /// Query-string key the search params live under (`q[...]`).
     pub search_key: String,
@@ -22,6 +26,7 @@ pub struct Config {
     pub ignore_blank_values: bool,
     /// Predicate used by keys without a predicate suffix (`name=foo`).
     pub default_predicate: Option<String>,
+    /// Registry of the predicates a search key may end with (`cont`, `gteq`, ...).
     pub predicates: PredicateRegistry,
 }
 
@@ -39,6 +44,9 @@ impl Default for Config {
 }
 
 impl Config {
+    /// Registers a custom predicate (`Ransack.configure { |c| c.add_predicate ... }`).
+    ///
+    /// With `compounds` set, the `_any` / `_all` variants are registered too.
     pub fn add_predicate(&mut self, predicate: Predicate, compounds: bool) {
         self.predicates.add(predicate, compounds);
     }

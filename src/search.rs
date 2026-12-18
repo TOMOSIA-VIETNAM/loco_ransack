@@ -61,19 +61,26 @@ pub trait Ransackable: EntityTrait + Sized {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+/// How the conditions of a group are joined.
 pub enum Combinator {
     #[default]
+    /// `AND` (the default).
     And,
+    /// `OR`.
     Or,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Sort direction.
 pub enum Dir {
+    /// Ascending, `ASC`.
     Asc,
+    /// Descending, `DESC`.
     Desc,
 }
 
 impl Dir {
+    /// Lowercase SQL keyword, as written in `q[s]=name+desc`.
     pub fn as_str(self) -> &'static str {
         match self {
             Dir::Asc => "asc",
@@ -92,9 +99,13 @@ impl Dir {
 /// Per-search options; unset fields fall back to the global [`Config`].
 #[derive(Clone, Debug, Default)]
 pub struct SearchOptions {
+    /// Enables the allowlists registered for this `auth_object` (e.g. `"admin"`).
     pub auth_object: Option<String>,
+    /// Overrides [`Config::ignore_unknown_conditions`].
     pub ignore_unknown_conditions: Option<bool>,
+    /// Overrides [`Config::strip_whitespace`].
     pub strip_whitespace: Option<bool>,
+    /// Overrides [`Config::ignore_blank_values`].
     pub ignore_blank_values: Option<bool>,
     /// Combinator of the top-level grouping (default `and`).
     pub grouping: Combinator,
@@ -103,26 +114,32 @@ pub struct SearchOptions {
 }
 
 impl SearchOptions {
+    /// Sets the `auth_object` used to pick the allowlists.
     pub fn auth_object(mut self, auth: impl Into<String>) -> Self {
         self.auth_object = Some(auth.into());
         self
     }
+    /// Drops unknown or unauthorized terms (`true`) or fails with an error (`false`).
     pub fn ignore_unknown_conditions(mut self, v: bool) -> Self {
         self.ignore_unknown_conditions = Some(v);
         self
     }
+    /// Trims string values before use.
     pub fn strip_whitespace(mut self, v: bool) -> Self {
         self.strip_whitespace = Some(v);
         self
     }
+    /// Skips conditions whose value is blank.
     pub fn ignore_blank_values(mut self, v: bool) -> Self {
         self.ignore_blank_values = Some(v);
         self
     }
+    /// Sets how the top-level conditions are joined (default `AND`).
     pub fn grouping(mut self, c: Combinator) -> Self {
         self.grouping = c;
         self
     }
+    /// Adds `SELECT DISTINCT`, useful after joining has_many associations.
     pub fn distinct(mut self, v: bool) -> Self {
         self.distinct = v;
         self
@@ -191,6 +208,10 @@ impl Env {
 // Search
 // ---------------------------------------------------------------------------
 
+/// A parsed and validated search for entity `E`.
+///
+/// Create it with [`Search::new`], then turn it into a SeaORM query with
+/// [`result`](Self::result), or inspect it with [`to_sql`](Self::to_sql).
 pub struct Search<E: Ransackable> {
     base: Grouping,
     sorts: Vec<Sort>,
@@ -218,6 +239,10 @@ impl<E: Ransackable> Search<E> {
         }
     }
 
+    /// Parses `params` (the JSON form of `q[...]`) against `E`'s schema.
+    ///
+    /// Unknown or unauthorized terms are dropped unless `options` or the global
+    /// [`Config`] make the search strict, in which case the first one is an error.
     pub fn new(params: &Json, options: SearchOptions) -> Result<Self> {
         let cfg = config();
         let env = Env {
@@ -416,9 +441,13 @@ impl<E: Ransackable> Search<E> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+/// Data for a sort header link (Ransack's `sort_link`).
 pub struct SortLink {
+    /// Attribute the link sorts by.
     pub attribute: String,
+    /// Direction the list is currently sorted in, if sorted by this attribute.
     pub current: Option<Dir>,
+    /// Direction the link switches to.
     pub next: Dir,
     /// Query string without `?`: `q[name_cont]=a&q[s]=title+desc`.
     pub query: String,
