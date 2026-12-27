@@ -15,6 +15,7 @@ cargo test                                   # unit, SQL-string and in-memory SQ
 cargo test --test edge                       # one integration binary (edge, search, params, value_predicate, config)
 cargo test --test edge typed_casting         # one test by name filter
 cargo test --doc
+cargo run --example sqlite_search       # runnable example (also compiled by `--all-targets`)
 cargo fmt --all
 cargo clippy --all-targets -- -D warnings
 cargo build --no-default-features            # without the `axum` feature
@@ -66,6 +67,8 @@ Behaviours that span several files:
   calls the global `configure` goes in `tests/config.rs` (its own binary, because it mutates
   global state).
 - Keep the public API small; no new dependency without a reason.
+- User-visible changes get an entry under `## [Unreleased]` in `CHANGELOG.md`; move it under the
+  new version heading when releasing.
 - Behaviour or feature-map changes must be reflected in all three READMEs
   (`README.md`, `README.vi.md`, `README.ja.md`).
 - Commit subjects: short imperative with a type prefix (`fix:`, `feat:`, `docs:`, `refactor:`, `chore:`).

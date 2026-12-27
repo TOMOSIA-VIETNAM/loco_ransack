@@ -5,6 +5,9 @@
 [![docs.rs](https://img.shields.io/docsrs/loco_ransack)](https://docs.rs/loco_ransack)
 [![Downloads](https://img.shields.io/crates/d/loco_ransack.svg)](https://crates.io/crates/loco_ransack)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![MSRV](https://img.shields.io/crates/msrv/loco_ransack)](https://crates.io/crates/loco_ransack)
+[![Release](https://img.shields.io/github/v/release/TOMOSIA-VIETNAM/loco_ransack)](https://github.com/TOMOSIA-VIETNAM/loco_ransack/releases)
+[![Last commit](https://img.shields.io/github/last-commit/TOMOSIA-VIETNAM/loco_ransack)](https://github.com/TOMOSIA-VIETNAM/loco_ransack/commits/master)
 
 **English** | [Tiếng Việt](README.vi.md) | [日本語](README.ja.md)
 
@@ -94,6 +97,8 @@ Requires Rust 1.94+ and SeaORM 2.0 (the version Loco 1.4 uses).
 
 Then call `GET /api/todos?q[title_cont]=milk&q[s]=due_on+asc`.
 
+A runnable end-to-end example (SQLite, no Loco app needed): `cargo run --example sqlite_search`.
+
 ## Ransack feature map
 
 | Ransack | loco_ransack |
@@ -153,4 +158,4 @@ Query strings use Rails bracket syntax (`q[s][]=a&q[s][]=b`, `q[g][0][m]=or`);
 
 ## Project
 
-[Contributing](CONTRIBUTING.md) | [Security policy](SECURITY.md) | [MIT License](LICENSE)
+[Changelog](CHANGELOG.md) | [Contributing](CONTRIBUTING.md) | [Security policy](SECURITY.md) | [MIT License](LICENSE)

@@ -39,7 +39,8 @@ Before a PR, all three must pass (CI runs them on stable and on the MSRV in
 
 ## Releasing (maintainers)
 
-1. Bump `version` in `Cargo.toml`, update the changelog notes in the PR.
+1. Bump `version` in `Cargo.toml` and move the `[Unreleased]` entries in `CHANGELOG.md`
+   under the new version heading (with the date) in the PR.
 2. Merge, then tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 3. The `Release` workflow checks the tag matches `Cargo.toml`, runs the tests
    and creates the GitHub release. Publish with `cargo publish` if desired.

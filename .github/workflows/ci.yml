@@ -46,6 +46,7 @@ jobs:
           restore-keys: ${{ runner.os }}-cargo-
       - run: cargo test --all-targets
       - run: cargo test --doc
+      - run: cargo run --example sqlite_search
       - run: cargo build --no-default-features
 
   docs:

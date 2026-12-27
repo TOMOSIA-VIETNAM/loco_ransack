@@ -6,11 +6,14 @@ description = "Ransack-style object-based searching and sorting for Loco / SeaOR
 license = "MIT"
 rust-version = "1.94"
 repository = "https://github.com/TOMOSIA-VIETNAM/loco_ransack"
-documentation = "https://github.com/TOMOSIA-VIETNAM/loco_ransack#readme"
+homepage = "https://github.com/TOMOSIA-VIETNAM/loco_ransack"
 readme = "README.md"
 keywords = ["loco", "sea-orm", "ransack", "search", "filter"]
 categories = ["database", "web-programming"]
 exclude = [".github/", "tests/", "target/", "AGENTS.md", "CLAUDE.md"]
+
+[package.metadata.docs.rs]
+all-features = true
 
 [features]
 default = ["axum"]
