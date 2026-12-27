@@ -5,6 +5,9 @@
 [![docs.rs](https://img.shields.io/docsrs/loco_ransack)](https://docs.rs/loco_ransack)
 [![Downloads](https://img.shields.io/crates/d/loco_ransack.svg)](https://crates.io/crates/loco_ransack)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![MSRV](https://img.shields.io/crates/msrv/loco_ransack)](https://crates.io/crates/loco_ransack)
+[![Release](https://img.shields.io/github/v/release/TOMOSIA-VIETNAM/loco_ransack)](https://github.com/TOMOSIA-VIETNAM/loco_ransack/releases)
+[![Last commit](https://img.shields.io/github/last-commit/TOMOSIA-VIETNAM/loco_ransack)](https://github.com/TOMOSIA-VIETNAM/loco_ransack/commits/master)
 
 [English](README.md) | [Tiếng Việt](README.vi.md) | **日本語**
 
@@ -94,6 +97,8 @@ Rust 1.94 以上、SeaORM 2.0（Loco 1.4 が使うバージョン）が必要で
 
 `GET /api/todos?q[title_cont]=milk&q[s]=due_on+asc` で呼び出せます。
 
+実行可能なサンプル（SQLite、Loco アプリ不要）: `cargo run --example sqlite_search`
+
 ## Ransack との機能対応表
 
 | Ransack | loco_ransack |
@@ -153,4 +158,4 @@ Rust 1.94 以上、SeaORM 2.0（Loco 1.4 が使うバージョン）が必要で
 
 ## プロジェクト
 
-[コントリビューション](CONTRIBUTING.md) | [セキュリティポリシー](SECURITY.md) | [MIT ライセンス](LICENSE)
+[変更履歴](CHANGELOG.md) | [コントリビューション](CONTRIBUTING.md) | [セキュリティポリシー](SECURITY.md) | [MIT ライセンス](LICENSE)
