@@ -8,6 +8,7 @@ contain breaking changes).
 ## [Unreleased]
 
 ### Added
+- `ai_guideline.md`: instructions for AI assistants that use the crate in an app.
 - `examples/sqlite_search.rs`: runnable end-to-end example (`cargo run --example sqlite_search`).
 - This changelog.
 - MSRV, latest release and last commit badges in the READMEs.
